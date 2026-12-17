@@ -342,3 +342,79 @@ desencolado cuesta O(n). Por lo tanto, desencolar repetidamente los 100.000
 elementos cuesta O(n²) en total, mientras que vaciar la cola enlazada cuesta
 O(n) en total. Los tiempos medidos dependen del equipo y del entorno; las
 complejidades explican la diferencia de rendimiento observada.
+
+
+Día 2 / simulación manual de recepción
+================================================================================
+
+Supuestos para el cálculo:
+- Un solo consultorio.
+- Cada atención dura 20 minutos.
+- Se atienden primero las urgencias y se conserva FIFO dentro de cada tipo.
+- Solo puede iniciar atención una mascota que ya haya llegado.
+
+Llegadas y clasificación:
+- Generales: Lola (08:05), Toby (08:12) y Max (08:27).
+- Urgentes: Mía (08:19) y Luna (08:34).
+
+| Orden | Mascota | Tipo | Llegada | Inicio | Fin | Espera |
+|---:|---|---|---:|---:|---:|---:|
+| 1 | Lola | General | 08:05 | 08:05 | 08:25 | 0 min |
+| 2 | Mía | Urgente | 08:19 | 08:25 | 08:45 | 6 min |
+| 3 | Luna | Urgente | 08:34 | 08:45 | 09:05 | 11 min |
+| 4 | Toby | General | 08:12 | 09:05 | 09:25 | 53 min |
+| 5 | Max | General | 08:27 | 09:25 | 09:45 | 58 min |
+
+Cálculo paso a paso:
+1. A las 08:05 solo ha llegado Lola, por eso inicia de inmediato y termina a las
+   08:25. No se puede adelantar la atención de las mascotas que llegarán después.
+2. A las 08:25 ya esperan Toby y Mía. Mía tiene prioridad urgente, así que inicia
+   a las 08:25 y termina a las 08:45.
+3. A las 08:45 Luna ya llegó y es urgente; se atiende antes que Toby, que es
+   general. Luna termina a las 09:05.
+4. A las 09:05 no quedan urgencias esperando. Toby inicia y termina a las 09:25.
+5. Max, que llegó a las 08:27, inicia a las 09:25 y termina a las 09:45.
+
+El orden final es Lola, Mía, Luna, Toby y Max. La prioridad no permite atender
+antes de la llegada: por eso Lola comienza primero aunque después lleguen
+mascotas urgentes.
+
+
+Día 2 / reto 6
+================================================================================
+COMPARACIÓN DEL PROGRAMA CON EL CÁLCULO MANUAL
+================================================================================
+
+Al ejecutar `node src/simulacion.js`, el programa muestra otro ejemplo: Toby,
+Luna, Kira, Rocky, Max, Simón y Nala, con horarios de llegada diferentes. Por
+eso, esa salida no se puede comparar directamente con el cálculo manual de Lola,
+Toby, Mía, Max y Luna.
+
+Síntoma:
+- La ejecución predeterminada presenta otra cantidad de mascotas y otro orden
+  que la tabla manual.
+
+Hipótesis:
+- `saturdayMorningTurns` en `simulacion.js` contiene datos de demostración
+  distintos de los cinco turnos utilizados para el cálculo manual. La diferencia
+  observada proviene de las entradas, no de la regla de prioridad.
+
+Corrección para comparar el mismo caso:
+- Ejecutar `simulateMorning` con las llegadas y tipos de la tabla manual, duración
+  de 20 minutos y un solo consultorio. Solo se encolan los turnos que ya llegaron;
+  la prioridad urgente se aplica cuando el consultorio queda libre.
+
+| Orden | Mascota | Inicio manual | Inicio del programa | Fin del programa | Espera |
+|---:|---|---:|---:|---:|---:|
+| 1 | Lola | 08:05 | 08:05 | 08:25 | 0 min |
+| 2 | Mía | 08:25 | 08:25 | 08:45 | 6 min |
+| 3 | Luna | 08:45 | 08:45 | 09:05 | 11 min |
+| 4 | Toby | 09:05 | 09:05 | 09:25 | 53 min |
+| 5 | Max | 09:25 | 09:25 | 09:45 | 58 min |
+
+Resultado:
+- Con las mismas entradas, el orden, las horas de inicio y las esperas coinciden
+  con el cálculo manual; no se encontró un error en la simulación.
+- Para que la ejecución directa del archivo reproduzca esta comparación, se debe
+  sustituir el arreglo de demostración por los cinco turnos de este reto o dejar
+  ambos escenarios claramente identificados.

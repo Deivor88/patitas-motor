@@ -178,7 +178,60 @@ class LinkedList {
 
         return null;
     }
-}
 
+    tamanioRecursivo() {
+        const contarDesde = (currentNode) => {
+            if (currentNode === null) {
+                return 0;
+            }
+            return 1 + contarDesde(currentNode.next);
+        };
+
+        return contarDesde(this.head);
+    }
+
+    costoTotalRecursivo() {
+        const sumarDesde = (currentNode) => {
+            if (currentNode === null) {
+                return 0;
+            }
+            const registro = currentNode.data;
+            const costoActual = Number(registro?.costo ?? registro?.precio ?? 0);
+            return costoActual + sumarDesde(currentNode.next);
+        };
+
+        return sumarDesde(this.head);
+    }
+
+    buscarRecursivo(condicion) {
+        if (typeof condicion !== "function") {
+            throw new TypeError("Condition must be a function");
+        }
+
+        const buscarDesde = (currentNode) => {
+            if (currentNode === null) {
+                return null;
+            }
+            if (condicion(currentNode.data)) {
+                return currentNode.data;
+            }
+            return buscarDesde(currentNode.next);
+        };
+
+        return buscarDesde(this.head);
+    }
+
+    imprimirAlReves() {
+        const imprimirDesde = (currentNode) => {
+            if (currentNode === null) {
+                return;
+            }
+            imprimirDesde(currentNode.next);
+            console.log(currentNode.data);
+        };
+
+        imprimirDesde(this.head);
+    }
+}
 
 module.exports = LinkedList;

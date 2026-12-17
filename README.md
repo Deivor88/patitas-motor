@@ -2,14 +2,14 @@
 
 ## Descripción
 
-Patitas Motor es un proyecto práctico en JavaScript para aprender estructuras
-de datos mediante la implementación de una lista simplemente enlazada aplicada
-a un registro clínico de mascotas.
+Patitas Motor es un proyecto educativo en JavaScript que aplica estructuras de
+datos a la atención clínica de mascotas. Incluye historiales clínicos, recepción
+de turnos con prioridad y una simulación de la jornada con horarios de llegada,
+inicio y fin de atención, y tiempos de espera.
 
-El proyecto permite crear nodos, enlazarlos, recorrerlos, agregar y eliminar
-elementos, buscar registros e insertar datos después de un nodo determinado.
-También incluye ejercicios y pruebas para visualizar el funcionamiento de la
-estructura y su complejidad.
+El editor permite agregar y eliminar atenciones y deshacer o rehacer acciones.
+La simulación registra las atenciones en el historial de cada mascota y genera
+un reporte de la jornada.
 
 ## Requisitos
 
@@ -18,18 +18,31 @@ estructura y su complejidad.
 
 ## Cómo ejecutarlo
 
-Desde la raíz del proyecto, ejecutar los siguientes archivos:
+Desde la raíz del proyecto, ejecuta los comandos de Node.js que quieras usar:
 
 ```powershell
 node pruebas/nodos.js
 node pruebas/lista.js
+node pruebas/cola.js
+node pruebas/editor.js
+node pruebas/error_recepcion.js
 node src/RegistroClinico.js
+node src/simulacion.js
 ```
 
-El primer comando muestra los nodos y el costo total del ejercicio inicial.
-El segundo ejecuta las pruebas de la lista enlazada.
-El tercero crea el registro clínico y muestra las mascotas registradas y el
-historial de Lola.
+`pruebas/` contiene ejercicios y pruebas para nodos, listas, colas, el editor y
+la corrección de un registro equivocado. `src/RegistroClinico.js` muestra
+ejemplos de historiales clínicos. Para ejecutar la simulación de recepción:
+
+```powershell
+node src/simulacion.js
+```
+
+La simulación utiliza un consultorio, atenciones de 20 minutos y turnos de
+ejemplo definidos en `src/simulacion.js`. Registra primero las llegadas que ya
+ocurrieron, prioriza urgencias y conserva FIFO dentro de cada tipo. Al final
+muestra el orden de atención, las horas, las esperas, promedios y el historial
+actualizado de las mascotas.
 
 ## Estructuras contenidas
 
@@ -39,8 +52,14 @@ historial de Lola.
   Permite agregar al inicio o al final, eliminar el primer o último nodo,
   recorrer la lista, convertirla en arreglo, buscar, verificar si está vacía,
   consultar su longitud e insertar después de un nodo.
-- `ClinicalRegistry` o `RegistroClinico`: usa una `ListaEnlazada` para guardar
-  el historial médico de cada mascota.
+- `Cola`: cola enlazada FIFO, usada para administrar turnos.
+- `Pila`: pila LIFO que respalda el historial de acciones del editor.
+- `Recepcion`: mantiene colas separadas para turnos urgentes y generales.
+- `Editor`: administra atenciones y permite deshacer y rehacer acciones.
+- `ClinicalRegistry` (`RegistroClinico.js`): relaciona mascotas con sus
+  historiales clínicos usando un `Map` y listas enlazadas.
+- Arreglos: se utilizan para ordenar los turnos de entrada y generar el horario
+  y los reportes de la simulación.
 
 ## Ejercicios documentados
 

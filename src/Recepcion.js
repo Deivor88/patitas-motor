@@ -72,6 +72,19 @@ class Reception {
     estaVacia() {
         return this.urgentQueue.estaVacia() && this.generalQueue.estaVacia();
     }
+
+    llamarSiguiente() {
+    if (this.estaVacia()) {
+        console.log("[Aviso] No hay mascotas en espera ni turnos disponibles para llamar al siguiente.");
+        return null;
+    }
+
+    if (!this.urgentQueue.estaVacia()) {
+        return this.urgentQueue.desencolar();
+    }
+
+    return this.generalQueue.desencolar();
+}
 }
 
 module.exports = Reception;

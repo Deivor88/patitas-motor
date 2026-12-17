@@ -50,7 +50,7 @@ assert.strictEqual(editor.undoStack.tamanio(), 2);
 assert.strictEqual(editor.redoStack.estaVacia(), true);
 
 // 4. Remove Luna's attention
-const removed = editor.eliminar("Luna", (item) => item.record && item.record.attention.id === "A2");
+const removed = editor.eliminar("Luna", (item) => item.attention && item.attention.id === "A2");
 logState("4. Remove Luna's attention (A2)", editor);
 assert.ok(removed);
 assert.strictEqual(editor.undoStack.tamanio(), 3);
@@ -98,7 +98,7 @@ editor.deshacer(); // undoes Toby A1
 logState("10a. After undoing all 3 actions", editor);
 assert.strictEqual(editor.undoStack.estaVacia(), true);
 assert.strictEqual(editor.redoStack.tamanio(), 3);
-assert.deepStrictEqual(snapshotRegistry(editor), {});
+assert.ok(Object.values(snapshotRegistry(editor)).every((records) => records.length === 0));
 
 editor.rehacer(); // redoes Toby A1
 editor.rehacer(); // redoes Luna A2

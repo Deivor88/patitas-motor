@@ -418,3 +418,42 @@ Resultado:
 - Para que la ejecución directa del archivo reproduzca esta comparación, se debe
   sustituir el arreglo de demostración por los cinco turnos de este reto o dejar
   ambos escenarios claramente identificados.
+
+
+Día 2 / reto 7
+================================================================================
+PRUEBA DE LAS PILAS DESHACER Y REHACER
+================================================================================
+
+Se ejecutó la secuencia: agregar A, agregar B, eliminar A, deshacer, deshacer,
+rehacer, agregar C y rehacer.
+
+Los contenidos de las pilas se muestran desde la base hasta el tope:
+
+| Paso | Operación | Pila deshacer (base → tope) | Pila rehacer (base → tope) |
+|---:|---|---|---|
+| 1 | Agregar A | Agregar A | Vacía |
+| 2 | Agregar B | Agregar A, Agregar B | Vacía |
+| 3 | Eliminar A | Agregar A, Agregar B, Eliminar A | Vacía |
+| 4 | Deshacer | Agregar A, Agregar B | Eliminar A |
+| 5 | Deshacer | Agregar A | Eliminar A, Agregar B |
+| 6 | Rehacer | Agregar A, Agregar B | Eliminar A |
+| 7 | Agregar C | Agregar A, Agregar B, Agregar C | Vacía |
+| 8 | Rehacer | Agregar A, Agregar B, Agregar C | Vacía |
+
+Al deshacer en el paso 4 se revierte la eliminación y A vuelve a los registros.
+Al deshacer en el paso 5 se revierte la adición de B. El rehacer del paso 6
+recupera B. Al agregar C en el paso 7 se borra el historial de rehacer, porque
+se creó una nueva acción; por eso el rehacer del paso 8 no encuentra ninguna
+acción y no cambia las pilas.
+
+Durante la prueba se detectaron y corrigieron dos bloqueos:
+- Síntoma: `Editor.js` no podía cargarse porque importaba `./ClinicalRegistry`,
+  módulo que no existe en el proyecto. Corrección: el editor usa por defecto un
+  registro simple con un mapa de registros y aún permite recibir uno externo.
+- Síntoma: al agregar una acción se producía un error porque `Stack` no tenía
+  el método `limpiar()` que el editor invoca para vaciar rehacer. Corrección: se
+  añadió ese método a la pila.
+
+Tras esos ajustes, la secuencia completa se ejecutó y el estado final contiene
+los registros A, B y C; la pila de rehacer queda vacía.

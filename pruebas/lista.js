@@ -241,6 +241,8 @@ function testInvariantChecks() {
     verifyState(list, { head: null, tail: null, length: 0 }, "after remove('M') [last node]");
 }
 
+
+
 runTest();
 testFind();
 testInsertAfter();

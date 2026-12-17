@@ -249,3 +249,25 @@ Consideraremos una lista formada por los siguientes nodos:
   header                      tail
 
   N3 queda eliminado y tail pasa a apuntar a N2.
+
+
+Tabla comparativa: ListaEnlazada vs. arreglo
+================================================================================
+
+| Operación | Lista simplemente enlazada (`ListaEnlazada`) | Arreglo |
+|---|---:|---:|
+| Agregar al final | O(1) con referencia a `tail` | O(1) promedio/amortizado; puede ser O(n) al redimensionar |
+| Agregar al inicio | O(1) | O(n), porque desplaza los elementos existentes |
+| Acceder a la posición k | O(k) en promedio y O(n) en el peor caso | O(1) |
+| Buscar un elemento | O(n) | O(n) en búsqueda secuencial |
+| Eliminar el primer elemento | O(1) | O(n), porque desplaza los elementos restantes |
+
+En una lista enlazada no existe acceso directo por índice: para llegar a la
+posición k se debe avanzar desde `head`. En cambio, un arreglo permite calcular
+directamente la ubicación de memoria de un índice.
+
+Al agregar al final de un arreglo, la operación normalmente cuesta O(1), pero
+cuando se llena su capacidad puede requerir asignar otro bloque de memoria y
+copiar todos los elementos, con un costo temporal de O(n). Al eliminar el primer
+elemento de un arreglo también es necesario mover los elementos siguientes hacia
+la izquierda.

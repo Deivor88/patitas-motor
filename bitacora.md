@@ -564,3 +564,47 @@ descuento único del 10% sobre el paquete.
 
 La forma correcta es que la recursión solo sume los precios; al terminar esa
 suma, `precioPaquete` calcula una vez el factor `1 - descuentoPorcentaje / 100`.
+
+
+Día 3 / reto 11
+================================================================================
+RECURSIÓN, PILA DE LLAMADAS Y VERSIONES OFICIALES
+================================================================================
+
+¿Por qué la pila de llamadas hace el trabajo por nosotros?
+
+Cada vez que una función se llama a sí misma, JavaScript guarda automáticamente
+un marco de ejecución con el nodo actual, sus variables locales y el punto al
+que debe regresar. Los marcos quedan apilados mientras se resuelve la llamada
+recursiva. Al alcanzar el caso base, el motor desapila los marcos en orden
+inverso y combina los resultados. No hace falta crear manualmente esa pila, pero
+cada llamada ocupa memoria: con una profundidad n, el espacio auxiliar puede ser
+O(n).
+
+Prueba con 100.000 atenciones:
+
+- Se creó una lista con 100.000 objetos de atención, cada uno con `id` y `costo`.
+- `tamanioRecursivo()` terminó con `RangeError` (“Maximum call stack size
+  exceeded”) en Node.js v26.13.0.
+- `returnLength()` devolvió correctamente `100000`, porque consulta el contador
+  que la lista mantiene al agregar o quitar nodos.
+
+El fallo no significa que se hayan perdido atenciones: la lista seguía teniendo
+100.000 nodos. La recursión necesitó conservar demasiados marcos simultáneos y
+superó el límite de pila del motor. Por eso, aunque la recursión simplifica el
+código, su memoria O(n) de pila limita la profundidad que puede procesar.
+
+| Operación | Versión iterativa: tiempo / memoria | Versión recursiva: tiempo / memoria | Versión oficial en el motor |
+|---|---|---|---|
+| Consultar tamaño | Recorrer con ciclo: O(n) / O(1); `returnLength()` usa el contador: O(1) / O(1) | `tamanioRecursivo()`: O(n) / O(n) en pila | `returnLength()` con contador; O(1) y evita recorrer y desbordar la pila |
+| Sumar costos | Acumulación con `iterate()`: O(n) / O(1) | `costoTotalRecursivo()`: O(n) / O(n) en pila | Iterativa; procesa cada atención sin crear n marcos |
+| Buscar una atención | `find()`: O(n) peor caso / O(1) | `buscarRecursivo()`: O(n) peor caso / O(n) en pila | Iterativa; misma búsqueda lineal, menos memoria auxiliar y sin riesgo de desbordamiento |
+| Imprimir al revés | Recorrer y guardar en un arreglo antes de imprimir: O(n) / O(n) en memoria auxiliar | `imprimirAlReves()`: O(n) / O(n) en pila | Iterativa con arreglo auxiliar; evita depender del límite de llamadas recursivas |
+
+Para las operaciones lineales, ambas variantes hacen trabajo O(n), pero la
+iterativa mantiene una cantidad constante de variables locales. La impresión
+inversa necesita conservar el orden para emitirlo al revés: la variante iterativa
+propuesta usa memoria O(n) en el heap, mientras la recursiva consume O(n) de la
+pila limitada de llamadas. Las versiones recursivas se conservan como ejemplos
+didácticos; las decisiones de la tabla indican cuáles usar como operaciones
+oficiales del motor.

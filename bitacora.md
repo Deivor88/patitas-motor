@@ -271,3 +271,74 @@ cuando se llena su capacidad puede requerir asignar otro bloque de memoria y
 copiar todos los elementos, con un costo temporal de O(n). Al eliminar el primer
 elemento de un arreglo también es necesario mover los elementos siguientes hacia
 la izquierda.
+
+
+Día 2 / reto 5
+================================================================================
+COLA: ENCOLAR A LOLA, TOBY Y MÍA Y DESENCOLAR UNA VEZ
+================================================================================
+
+Después de encolar Lola, Toby y Mía, los elementos entran en ese mismo orden:
+
+  frente                                           final
+    |                                               |
+    v                                               v
+  +----------+     +----------+     +----------+
+  |   Lola   | --> |   Toby   | --> |   Mía    | --> null
+  +----------+     +----------+     +----------+
+
+  frente = Lola
+  final  = Mía
+
+Al desencolar una vez se elimina el elemento ubicado en `frente`, es decir,
+Lola. La referencia `frente` avanza al siguiente nodo y Toby pasa a ser el
+primer elemento de la cola.
+
+  Estado después de desencolar una vez:
+
+  frente                           final
+    |                               |
+    v                               v
+  +----------+     +----------+
+  |   Toby   | --> |   Mía    | --> null
+  +----------+     +----------+
+
+  frente = Toby
+  final  = Mía
+
+La operación respeta el principio FIFO: el primer elemento en entrar a la cola,
+Lola, fue también el primer elemento en salir.
+
+
+Comparación: Cola enlazada y arreglo con push/shift
+================================================================================
+
+Se midió el tiempo de encolar 100.000 turnos y después desencolar los 100.000
+turnos en cada implementación. Los tiempos reportados son la mediana de tres
+ejecuciones consecutivas en Node.js v26.13.0. La creación de los datos de prueba
+se hizo antes de iniciar el cronómetro.
+
+| Implementación | Encolar 100.000 turnos | Desencolar 100.000 turnos |
+|---|---:|---:|
+| `Cola` enlazada (`encolar` / `desencolar`) | 4,44 ms | 1,99 ms |
+| Arreglo (`push` / `shift`) | 3,50 ms | 9.399,38 ms (aprox. 9,40 s) |
+
+Complejidad de cada operación:
+
+| Operación | `Cola` enlazada | Arreglo |
+|---|---:|---:|
+| Encolar / agregar al final | O(1) | `push`: O(1) amortizado |
+| Desencolar / quitar del inicio | O(1) | `shift`: O(n) |
+
+La `Cola` enlazada mantiene referencias directas a `front` y `rear`: para
+encolar enlaza el nuevo nodo al final y actualiza `rear`; para desencolar avanza
+`front` al siguiente nodo. Ninguna de las dos operaciones necesita recorrer o
+mover los demás nodos, por eso cada una es O(1).
+
+En un arreglo, `push` agrega al final en O(1) amortizado, aunque una expansión de
+capacidad puede costar O(n). `shift` elimina el elemento de índice cero y debe
+desplazar los elementos restantes para ocupar ese espacio, así que cada
+desencolado cuesta O(n). Por lo tanto, desencolar repetidamente los 100.000
+elementos cuesta O(n²) en total, mientras que vaciar la cola enlazada cuesta
+O(n) en total. Los tiempos medidos dependen del equipo y del entorno; las
+complejidades explican la diferencia de rendimiento observada.

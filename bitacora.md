@@ -475,3 +475,92 @@ En recepción, cada cola conserva FIFO y `Recepcion` elige primero la cola urgen
 si no hay urgencias pendientes, llama al siguiente turno general. En el editor,
 cada acción nueva se apila en deshacer y vacía rehacer; `deshacer` y `rehacer`
 mueven una acción entre pilas.
+
+
+Día 3 / reto 9
+================================================================================
+ANÁLISIS RECURSIVO DEL CATÁLOGO JERÁRQUICO
+================================================================================
+
+El catálogo es un árbol: cada categoría contiene servicios propios y puede tener
+subcategorías. La reducción ocurre al continuar el cálculo sobre cada
+subcategoría, hasta llegar a un nodo nulo o una categoría sin hijas.
+
+1. `contarServicios(nodo)`
+
+- Caso base: si `nodo` es nulo, devuelve 0; no hay servicios que contar.
+- Reducción: aplica la función recursivamente a cada elemento de
+  `nodo.subcategorias`.
+- Combinación: suma la cantidad de servicios propios del nodo y los conteos de
+  todas sus subcategorías.
+- Fórmula: `serviciosPropios + suma(conteo(hijo))`.
+
+2. `listarServiciosConJerarquia(nodo, ruta)`
+
+- Caso base: si `nodo` es nulo, devuelve una lista vacía.
+- Reducción: continúa recursivamente por cada subcategoría, pasando como ruta
+  la ruta actual extendida con el nombre del nodo.
+- Combinación: crea los elementos correspondientes a los servicios del nodo,
+  adjuntándoles su ruta, y concatena los listados de las subcategorías en orden.
+- Resultado: una lista plana de servicios con su ruta jerárquica completa.
+
+3. `calcularProfundidad(nodo)`
+
+- Caso base: si `nodo` es nulo, devuelve 0. Si no tiene subcategorías, devuelve
+  1, pues el nodo hoja forma un nivel.
+- Reducción: calcula recursivamente la profundidad de cada subcategoría.
+- Combinación: toma la mayor profundidad de las hijas y suma 1 por el nivel del
+  nodo actual.
+- Fórmula: `1 + máximo(profundidad(hijo))`.
+
+
+Traza de la pila de llamadas: `contarServicios("Cirugías")`
+================================================================================
+
+La pila se muestra desde la base hasta el tope. “Cirugías” no tiene servicios
+propios y contiene dos subcategorías hoja.
+
+| Paso | Llamada / retorno | Pila de llamadas (base → tope) | Cálculo |
+|---:|---|---|---|
+| 1 | Entra a `contarServicios("Cirugías")` | Cirugías | Servicios propios: 0 |
+| 2 | Entra a `contarServicios("Esterilización")` | Cirugías → Esterilización | Servicios propios: 2; no tiene hijas |
+| 3 | Retorna de Esterilización | Cirugías | Retorna 2; acumulado de subcategorías: 2 |
+| 4 | Entra a `contarServicios("Limpieza dental")` | Cirugías → Limpieza dental | Servicios propios: 1; no tiene hijas |
+| 5 | Retorna de Limpieza dental | Cirugías | Retorna 1; acumulado de subcategorías: 2 + 1 = 3 |
+| 6 | Retorna de Cirugías | Vacía | Combina 0 propios + 3 de subcategorías = 3 |
+
+El recorrido es en profundidad: completa la primera subcategoría antes de
+continuar con la siguiente. El resultado de `contarServicios("Cirugías")` es
+**3 servicios**.
+
+
+Día 3 / reto 10
+================================================================================
+ERROR COMÚN: APLICAR EL DESCUENTO EN CADA LLAMADA RECURSIVA
+================================================================================
+
+En `precioPaquete`, el descuento del 10% corresponde al paquete completo y debe
+aplicarse una sola vez, después de sumar todos sus servicios. Para ver el error,
+supongamos que cada llamada devuelve `(serviciosPropios + subtotalHijos) * 0,9`.
+Cada categoría volvería a descontar los servicios que ya fueron descontados por
+sus subcategorías.
+
+| Categoría | Suma recibida antes del descuento repetido | Retorno incorrecto (90%) |
+|---|---:|---:|
+| Oftalmología | $220.000 | $198.000 |
+| Especializada | $240.000 + $198.000 = $438.000 | $394.200 |
+| Consultas | $150.000 + $394.200 = $544.200 | $489.780 |
+| Esterilización | $630.000 | $567.000 |
+| Limpieza dental | $150.000 | $135.000 |
+| Cirugías | $0 + $567.000 + $135.000 = $702.000 | $631.800 |
+| Vacunas | $130.000 | $117.000 |
+| Patitas | $0 + $489.780 + $631.800 + $117.000 = $1.238.580 | $1.114.722 |
+
+El subtotal real de los servicios es $1.520.000. Aplicando el descuento una sola
+vez al final: $1.520.000 × 0,9 = **$1.368.000**. Aplicarlo en cada retorno daría
+**$1.114.722**, es decir, $253.278 menos de lo debido. El descuento acumulado
+dependería de cuántos niveles tenga cada servicio, por lo que ya no sería un
+descuento único del 10% sobre el paquete.
+
+La forma correcta es que la recursión solo sume los precios; al terminar esa
+suma, `precioPaquete` calcula una vez el factor `1 - descuentoPorcentaje / 100`.

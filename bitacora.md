@@ -457,3 +457,21 @@ Durante la prueba se detectaron y corrigieron dos bloqueos:
 
 Tras esos ajustes, la secuencia completa se ejecutó y el estado final contiene
 los registros A, B y C; la pila de rehacer queda vacía.
+
+
+Resumen de estructuras de datos del motor
+================================================================================
+
+| Estructura | Principio | Uso en Patitas | Operaciones principales y complejidad |
+|---|---|---|---|
+| `Nodo` | Secuencial: enlaza con el siguiente nodo | Guarda un dato y la referencia `next` en listas y colas | Leer o actualizar `data`/`next`: O(1); recorrer enlaces: O(n) |
+| `ListaEnlazada` | Secuencial | Mantiene historiales clínicos y permite recorrerlos en orden | Agregar al inicio/final: O(1); eliminar primero: O(1); eliminar último: O(n); buscar, recorrer, insertar después de un elemento o eliminar por criterio: O(n) |
+| `Cola` | FIFO | Mantiene turnos de recepción; hay una cola urgente y otra general | Encolar, desencolar, ver el frente y consultar tamaño: O(1) |
+| `Pila` | LIFO | Guarda acciones de deshacer y rehacer del editor | Apilar/desapilar: O(1) amortizado; ver tope: O(1); limpiar n elementos: O(n) |
+| `Map` | Acceso por clave; no es FIFO ni LIFO | Asocia el nombre de cada mascota con su historial o sus atenciones | `get`, `set` y `has`: O(1) promedio; recorrer nombres/entradas: O(n) |
+| Arreglo | Secuencial por índice | Ordena los turnos por llegada y acumula el horario y los reportes | Acceder por índice: O(1); agregar al final: O(1) amortizado; recorrer: O(n); ordenar: O(n log n) |
+
+En recepción, cada cola conserva FIFO y `Recepcion` elige primero la cola urgente;
+si no hay urgencias pendientes, llama al siguiente turno general. En el editor,
+cada acción nueva se apila en deshacer y vacía rehacer; `deshacer` y `rehacer`
+mueven una acción entre pilas.

@@ -50,16 +50,16 @@ function rutaDeServicio(categoria, nombre) {
     return null;
 }
 
-// Helper interno: suma recursivamente todos los servicios de la categoría y sus subcategorías
+// Suma recursivamente los servicios de la categoría y sus subcategorías.
 function sumarServiciosRecursivo(categoria) {
     if (!categoria) return 0;
 
     const propios = Array.isArray(categoria.servicios)
-        ? categoria.servicios.reduce((acc, servicio) => acc + Number(servicio.precio || 0), 0)
+        ? categoria.servicios.reduce((acumulado, servicio) => acumulado + Number(servicio.precio || 0), 0)
         : 0;
 
     const enSubcategorias = Array.isArray(categoria.subcategorias)
-        ? categoria.subcategorias.reduce((acc, sub) => acc + sumarServiciosRecursivo(sub), 0)
+        ? categoria.subcategorias.reduce((acumulado, subcategoria) => acumulado + sumarServiciosRecursivo(subcategoria), 0)
         : 0;
 
     return propios + enSubcategorias;
@@ -72,8 +72,8 @@ function precioPaquete(categoria, descuentoPorcentaje = 10) {
     return subtotal * factorDescuento;
 }
 
-// 4. Devuelve todos los servicios con precio entre min y max (inclusive) en cualquier nivel
-function serviciosEnRango(categoria, min, max) {
+// 4. Devuelve todos los servicios con precio entre minimo y maximo (inclusive) en cualquier nivel
+function serviciosEnRango(categoria, minimo, maximo) {
     if (!categoria) return [];
 
     const resultados = [];
@@ -81,7 +81,7 @@ function serviciosEnRango(categoria, min, max) {
     if (Array.isArray(categoria.servicios)) {
         for (const servicio of categoria.servicios) {
             const precio = Number(servicio.precio);
-            if (precio >= min && precio <= max) {
+            if (precio >= minimo && precio <= maximo) {
                 resultados.push(servicio);
             }
         }
@@ -89,7 +89,7 @@ function serviciosEnRango(categoria, min, max) {
 
     if (Array.isArray(categoria.subcategorias)) {
         for (const subcategoria of categoria.subcategorias) {
-            resultados.push(...serviciosEnRango(subcategoria, min, max));
+            resultados.push(...serviciosEnRango(subcategoria, minimo, maximo));
         }
     }
 
@@ -97,7 +97,7 @@ function serviciosEnRango(categoria, min, max) {
 }
 
 // 5. Pruebas solicitadas: primer nivel, nivel más profundo y servicio inexistente
-function ejecutarPruebas(cat) {
+function ejecutarPruebas(categoria) {
     const casosPrueba = [
         { etiqueta: "Primer nivel (Vacunas)", nombre: "Rabia" },
         { etiqueta: "Nivel más profundo (Especializada / Oftalmología)", nombre: "Cirugía de cataratas" },
@@ -106,21 +106,21 @@ function ejecutarPruebas(cat) {
 
     console.log("=== PRUEBAS DE BUSCAR SERVICIO Y RUTA ===");
     for (const caso of casosPrueba) {
-        const servicio = buscarServicio(cat, caso.nombre);
-        const ruta = rutaDeServicio(cat, caso.nombre);
+        const servicio = buscarServicio(categoria, caso.nombre);
+        const ruta = rutaDeServicio(categoria, caso.nombre);
         console.log(`\n[${caso.etiqueta}] -> "${caso.nombre}"`);
         console.log("  buscarServicio:", servicio);
         console.log("  rutaDeServicio:", ruta);
     }
 
     console.log("\n=== PRUEBA DE PAQUETE CON 10% DE DESCUENTO ===");
-    const subtotalCat = sumarServiciosRecursivo(cat);
-    const totalPaquete = precioPaquete(cat, 10);
-    console.log(`Subtotal sin descuento: $${subtotalCat.toLocaleString("es-CO")}`);
-    console.log(`Precio paquete (10% off): $${totalPaquete.toLocaleString("es-CO")}`);
+    const subtotalCatalogo = sumarServiciosRecursivo(categoria);
+    const totalPaquete = precioPaquete(categoria, 10);
+    console.log(`Subtotal sin descuento: $${subtotalCatalogo.toLocaleString("es-CO")}`);
+    console.log(`Precio del paquete (10% de descuento): $${totalPaquete.toLocaleString("es-CO")}`);
 
     console.log("\n=== PRUEBA DE SERVICIOS EN RANGO ($50.000 a $150.000) ===");
-    const enRango = serviciosEnRango(cat, 50000, 150000);
+    const enRango = serviciosEnRango(categoria, 50000, 150000);
     console.log(enRango);
 }
 

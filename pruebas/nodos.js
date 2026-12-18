@@ -1,43 +1,38 @@
-const node = require("../src/Nodo.js");
+const Nodo = require("../src/estructuras/Nodo.js");
 
-const vaccination = new node({
-    date: "02/02",
-    motive: "annual vaccination",
-    veterinarian: "Dra. Ríos",
-    cost: 85000,
+const nodoVacuna = new Nodo({
+    fecha: "02/02",
+    motivo: "Vacuna anual",
+    veterinario: "Dra. Ríos",
+    costo: 85000,
+});
+const nodoPeso = new Nodo({
+    fecha: "15/03",
+    motivo: "Control de peso",
+    veterinario: "Dr. Gómez",
+    costo: 50000,
+});
+const nodoLimpieza = new Nodo({
+    fecha: "20/05",
+    motivo: "Limpieza dental",
+    veterinario: "Dra. Ríos",
+    costo: 150000,
 });
 
-const weight = new node({
-    date: "15/03",
-    motive: "control weight",
-    veterinarian: "Dr. Gomez",
-    cost: 50000,
-});
+nodoVacuna.siguiente = nodoPeso;
+nodoPeso.siguiente = nodoLimpieza;
 
-const dental_cleaning = new node({
-    date: "20/05",
-    motive: "dental cleaning",
-    veterinarian: "Dra. Ríos",
-    cost: 150000,
-});
-
-vaccination.next = weight;
-weight.next = dental_cleaning;
-dental_cleaning.next = null;
-
-let header = vaccination;
-
-let current = header;
-while (current !== null) {
-    console.log(current.data);
-    current = current.next;
+let nodoActual = nodoVacuna;
+while (nodoActual !== null) {
+    console.log(nodoActual.dato);
+    nodoActual = nodoActual.siguiente;
 }
 
-current = header;
-let totalcost = 0;
-while (current !== null) {
-    totalcost += current.data.cost;
-    current = current.next;
+nodoActual = nodoVacuna;
+let costoTotal = 0;
+while (nodoActual !== null) {
+    costoTotal += nodoActual.dato.costo;
+    nodoActual = nodoActual.siguiente;
 }
 
-console.log("Total cost: " + totalcost);
+console.log("Costo total: " + costoTotal);

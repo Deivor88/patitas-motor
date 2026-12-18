@@ -60,8 +60,8 @@ function buscarSubcategoriaPorNombre(nodo, nombreBuscado) {
     if (nodo.nombre === nombreBuscado) return nodo;
 
     if (Array.isArray(nodo.subcategorias)) {
-        for (const sub of nodo.subcategorias) {
-            const encontrada = buscarSubcategoriaPorNombre(sub, nombreBuscado);
+        for (const subcategoria of nodo.subcategorias) {
+            const encontrada = buscarSubcategoriaPorNombre(subcategoria, nombreBuscado);
             if (encontrada) return encontrada;
         }
     }
@@ -75,13 +75,13 @@ function contarServicios(categoria) {
 
     const propios = Array.isArray(categoria.servicios) ? categoria.servicios.length : 0;
     const enSubcategorias = Array.isArray(categoria.subcategorias)
-        ? categoria.subcategorias.reduce((total, sub) => total + contarServicios(sub), 0)
+        ? categoria.subcategorias.reduce((total, subcategoria) => total + contarServicios(subcategoria), 0)
         : 0;
 
     return propios + enSubcategorias;
 }
 
-// 2. Imprime el catálogo completo con sangría según el nivel de profundidad y precio de cada servicio
+// 2. Imprime el catálogo completo con sangría y el precio de cada servicio.
 function listarCatalogo(categoria, nivel = 0) {
     if (!categoria) return;
 
@@ -105,7 +105,7 @@ function listarCatalogo(categoria, nivel = 0) {
     }
 }
 
-// 3. Devuelve cuántos niveles de profundidad tiene el catálogo
+// 3. Devuelve la cantidad de niveles de profundidad del catálogo.
 function profundidad(categoria) {
     if (!categoria) return 0;
 
@@ -113,7 +113,7 @@ function profundidad(categoria) {
         return 1;
     }
 
-    const profundidadesSubcategorias = categoria.subcategorias.map((sub) => profundidad(sub));
+    const profundidadesSubcategorias = categoria.subcategorias.map((subcategoria) => profundidad(subcategoria));
     return 1 + Math.max(...profundidadesSubcategorias);
 }
 
@@ -141,7 +141,7 @@ if (require.main === module) {
     console.log("=== VERIFICACIÓN ANTES DE AGREGAR OFTALMOLOGÍA ===");
     console.log(`Total de servicios: ${antesTotal} | Profundidad: ${antesProfundidad}`);
 
-    console.log("\n=== CATÁLOGO ACTUALIZADO CON SANGRA Y PRECIOS ===");
+    console.log("\n=== CATÁLOGO ACTUALIZADO CON SANGRÍA Y PRECIOS ===");
     listarCatalogo(catalogo, 0);
 
     console.log("\n=== VERIFICACIÓN DESPUÉS DE AGREGAR OFTALMOLOGÍA ===");
